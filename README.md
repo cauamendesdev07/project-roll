@@ -1,6 +1,106 @@
-# 🎮 project-roll
+# 🎮 PROJECT-ROLL
 
-Jogo de plataforma 3D desenvolvido na Unity em que você controla uma esfera por **10 fases inspiradas em biomas e cidades do Brasil** 🇧🇷, superando obstáculos físicos, plataformas dinâmicas e perigos ambientais até alcançar a linha de chegada de cada percurso! 🏁
+Jogo de plataforma 3D desenvolvido na Unity em que você controla uma esfera por **10 fases inspiradas em biomas e cidades do Brasil** 🇧🇷, superando obstáculos físicos, plataformas dinâmicas e perigos ambientais até alcançar a linha de chegada de cada percurso!
+
+<p align="center"> <img width="940" height="505" alt="image" src="https://github.com/user-attachments/assets/280c583e-3f84-41f8-bc3d-0b17a4dc0feb" /> <img width="941" height="500" alt="image" src="https://github.com/user-attachments/assets/b4cee54b-6663-450c-87bc-d6232f0d9220" /> </p>
+
+---
+
+## Desenvolvimento
+
+Tudo o que você precisa saber para abrir, entender e evoluir o projeto.
+
+### Stack e dependências
+
+| Item | Versão / Detalhe |
+| :--- | :--- |
+| **Engine** | Unity `6000.6.9f1` |
+| **Renderização** | Universal Render Pipeline (URP) `17.6.0` |
+| **Entrada** | Input System `1.20.1` (mapa em `InputSystem_Actions.inputactions`) |
+| **Interface** | uGUI `2.6.0` |
+| **Linguagem** | C# |
+| **IDEs compatíveis** | Visual Studio (workload *Game development with Unity*), Rider e VS Code |
+
+As dependências ficam em `Packages/manifest.json`, e as versões resolvidas em `Packages/packages-lock.json`.
+
+### 🚀 Rodando o projeto em modo de desenvolvimento
+
+1. Instale o **Unity Hub** e o editor **6000.6.9f1** com os módulos *Linux Build Support* e *Windows Build Support (Mono)*.
+2. Baixe o projeto por Download ZIP
+3. No Unity Hub, vá na aba de Projetos
+4. Escolha a opção "Adicionar projeto do disco" e selecione o ZIP baixado.
+
+### 🧩 Componentes de gameplay
+
+Cada elemento das fases é um componente independente, configurado por campos serializados no Inspector. Isso permite montar e ajustar fases sem escrever código novo.
+
+| Componente | Função | Parâmetros principais |
+| :--- | :--- | :--- |
+| `PlayerController` | Movimento e pulo da bola | `jumpForce` |
+| `MovingPlatform` | Plataforma que vai e volta | `offset`, `period`, `phase`, `pauseFraction` |
+| `Spinner` | Barras giratórias e varredores | `degreesPerSecond` |
+| `CrumblingPlatform` | Desmorona após ser pisada | `delay`, `respawnTime` |
+| `BlinkingPlatform` | Alterna entre sólida e intangível | `period`, `onFraction`, `phase`, `ghostMaterial` |
+| `IceSurface` | Reduz a tração da bola | `accelerationMultiplier` |
+| `ConveyorBelt` | Esteira que empurra a bola | `speed` |
+| `BouncePad` | Trampolim | `launchSpeed` |
+| `WindArea` | Zona de vento com rajadas | `windVelocity`, `gust`, `gustPeriod` |
+| `Pendulum` | Pêndulo perigoso | `amplitude`, `period`, `phase`, `swingAxis` |
+| `RisingHazard` | Perigo que sobe com o tempo (lava) | `player`, `riseSpeed`, `maxHeight`, `startDelay` |
+| `MidCheckpoint` | Checkpoint intermediário | `activeMaterial` |
+
+Os parâmetros `period` e `phase` são usados por vários componentes para sincronizar o ritmo das plataformas, o que é essencial nas fases de tempo.
+
+### ⚖️ Física da bola e calibração
+
+O design das fases parte dos valores de física da bola, que também alimentam o validador de fases:
+
+| Parâmetro | Valor |
+| :--- | :--- |
+| Velocidade máxima | `8 m/s` |
+| Aceleração | `15 m/s²` |
+| Gravidade | `9,81 m/s²` |
+| Amortecimento linear (*linear damping*) | `0,5` |
+| Tempo de voo de um pulo | cerca de `2 s` |
+
+O tempo de voo é a referência para o ritmo das plataformas piscantes e das ondas de plataformas. Por exemplo, na Fase 7 cada plataforma da onda atrasa pouco mais de 1 s em relação à anterior, de modo que a bola chegue na janela em que a próxima está acesa.
+
+### 🏗️ Geração e validação de fases
+
+As fases 6 a 10 foram montadas por código, pelo script de editor `LevelsBuilder` (`Assets/Editor`), usando funções auxiliares curtas para cada tipo de elemento (plataforma estática, móvel, que desmorona, que pisca, gelo, esteira, trampolim, checkpoint, plataforma falsa, vento, pêndulo, lava etc.). O script gera a base de jogabilidade em blocos, sem cenário.
+
+Para cada fase, o `LevelsBuilder`:
+
+- 🧱 copia a cena `Level_05` como ponto de partida, mantém câmera, luz, jogador, início e chegada e recria o restante;
+- 🎨 cria ou atualiza os materiais URP/Lit usados pelas plataformas e obstáculos, incluindo uma textura de esteira gerada proceduralmente e um material de física sem atrito para o gelo;
+- 📋 adiciona `Level_06` a `Level_10` às configurações de build, depois da `Level_05`;
+- 🧮 **valida a jogabilidade** de cada percurso antes de salvar.
+
+**Como funciona a validação:** o percurso é tratado como uma sequência de nós (plataformas). Para cada par de nós consecutivos, o script simula passo a passo a física da bola (gravidade, amortecimento, aceleração e velocidade máxima), com ou sem corrida de impulso, e calcula o alcance horizontal do pulo até a altura da plataforma seguinte. A razão entre a distância do vão e esse alcance mede a dificuldade do salto:
+
+- plataformas móveis são amostradas em várias posições do trajeto;
+- o limite aceito é de `0,8` nas fases 6 a 9 e `0,92` na Fase 10, que é propositalmente mais difícil;
+- saltos acima do limite aparecem marcados no relatório com `<-- !!!`;
+- plataformas móveis cuja aceleração de pico passa de `12,5 m/s²` geram aviso, já que a bola só consegue acompanhar até `15 m/s²`.
+
+O relatório de cada fase é devolvido ao final da geração, indicando quantos nós foram criados e quantos problemas foram encontrados.
+
+### 📁 Estrutura do projeto
+
+```
+Assets/
+├── Art/                  # arte e modelos
+├── Audio/
+├── Editor/               # geradores de som e de fases (LevelsBuilder)
+├── Materials/            # materiais das plataformas e obstáculos
+├── Resources/Audio/      # WAVs gerados por síntese (versionados)
+├── Scenes/               # MainMenu e Level_01 a Level_10
+└── Settings/
+    └── Build Profiles/   # perfis de build (Windows e Linux)
+Packages/
+├── manifest.json         # dependências do projeto
+└── packages-lock.json    # versões resolvidas
+```
 
 ---
 
