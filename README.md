@@ -35,7 +35,7 @@ Ao longo das fases, diferentes superfícies e elementos interagem com a física 
 * 🔄 **Barras Giratórias:** Estruturas em rotação contínua que servem tanto como pontes móveis para atravessar vãos quanto como barras varredoras que empurram a bola para fora.
 * ⚓ **Pêndulos:** Pesos que balançam de um lado para o outro e arremessam a bola caso atinjam o jogador.
 * ✈️ **Obstáculos Cruzados:** Elementos rápidos que atravessam o trajeto em linha reta de tempos em tempos (como aviões na Fase 9 e balas perdidas na Fase 10). Emitem um aviso sonoro prévio antes de passar e dão um forte tranco na bola ao encostar, podendo derrubá-la da plataforma.
-* 🌋 **Lava Ascendente:** Sobe continuamente a partir da base do cenário (presente na Fase 9); caso alcance a altura da esfera, força o retorno ao checkpoint e reinicia a subida da lava.
+* 🌩️ **Tempestade com Inundação:** Água sobe continuamente a partir da base do cenário (presente na Fase 9); caso alcance a altura da esfera, força o retorno ao checkpoint e reinicia a subida da água.
 
 ### 🗺️ As 10 Fases
 
@@ -51,7 +51,7 @@ As fases são desbloqueadas sequencialmente conforme você completa cada etapa:
 | **06** | 🏜️ **Lençóis Maranhenses** | Dunas de areia e lagoas |
 | **07** | 💎 **Gruta do Lago Azul** | Caverna subterrânea |
 | **08** | ❄️ **Capital Nacional do Frio** | Urupema (SC) — superfícies geladas e geada |
-| **09** | ⛈️ **Terra da Garoa** | São Paulo (SP) — ambiente urbano, tempestade com relâmpagos, tráfego e lava ascendente |
+| **09** | ⛈️ **Terra da Garoa** | São Paulo (SP) — ambiente urbano, tempestade com relâmpagos, tráfego e inundação |
 | **10** | 🏖️ **Cidade Maravilhosa** | Rio de Janeiro (RJ) — percurso final com trilha sonora de bossa nova 🎶 |
 
 ### ⚙️ Menus e Configurações
@@ -62,8 +62,6 @@ As fases são desbloqueadas sequencialmente conforme você completa cada etapa:
   * 🖱️ **Controles:** Ajuste de sensibilidade do mouse (`0.2x` a `4.0x`) e inversão do eixo vertical (`Inverter eixo vertical`).
   * 🔊 **Áudio:** Controles independentes para volume geral, música e efeitos sonoros (incluindo som ambiente e rolamento).
   * 🖥️ **Gráficos:** Alternância de tela cheia, resolução de tela, VSync, sombras e pós-processamento.
-
----
 
 ## 🛠️ Build
 
